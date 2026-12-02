@@ -1,0 +1,9 @@
+(lang dune 3.20)
+
+(generate_opam_files true)
+
+(package
+ (name aoc2026)
+ (depends
+  (ocaml (>= 5.2))
+  core))

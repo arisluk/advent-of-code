@@ -1,0 +1,6 @@
+(executable
+ (public_name aoc2026)
+ (name main)
+ (libraries core day1)
+ (preprocess
+  (pps ppx_jane)))
