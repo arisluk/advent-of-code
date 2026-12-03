@@ -8,7 +8,9 @@ let solve path =
   let freq =
     List.fold nums ~init:Int.Map.empty ~f:(fun map num ->
         Map.update map num ~f:(fun v ->
-            match v with None -> 1 | Some v -> v + 1))
+            match v with
+            | None -> 1
+            | Some v -> v + 1))
   in
   let _most =
     Map.to_alist freq
