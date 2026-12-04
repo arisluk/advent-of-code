@@ -29,7 +29,9 @@ let rearrange input =
       |> Option.value_map ~default:[] ~f:(fun v ->
              List.init v ~f:(fun _ -> char)))
 
-let solve path =
+let solve input = rearrange input |> get_distance
+
+let run path =
   let input = read_input path in
-  let res = rearrange input |> get_distance in
+  let res = solve input in
   print_s [%message (res : int)]
