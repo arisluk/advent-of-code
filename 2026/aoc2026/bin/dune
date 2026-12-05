@@ -1,6 +1,6 @@
 (executable
  (public_name aoc2026)
  (name main)
- (libraries core day1 day2 day3 day4)
+ (libraries core core_unix.command_unix day1 day2 day3 day4)
  (preprocess
   (pps ppx_jane)))
