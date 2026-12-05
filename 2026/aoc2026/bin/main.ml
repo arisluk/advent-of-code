@@ -11,6 +11,7 @@ let command =
        | 2 -> Day2.run path |> Ok
        | 3 -> Day3.run path |> Ok
        | 4 -> Day4.run path |> Ok
+       | 5 -> Day5.run path |> Ok
        | _ as day -> error_s [%message "invalid day" (day : int)])
 
 let () = Command_unix.run command
