@@ -1,0 +1,5 @@
+(library
+ (name day4)
+ (libraries core)
+ (preprocess
+  (pps ppx_jane)))
