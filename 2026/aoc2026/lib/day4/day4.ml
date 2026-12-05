@@ -1,7 +1,8 @@
 open! Core
 
 let read_input path =
-  In_channel.read_lines path |> List.map ~f:(fun line -> String.to_list line)
+  In_channel.read_lines path
+  |> List.concat_map ~f:(fun line -> String.to_list line)
 
 let is_wildcard char = Char.equal char '?'
 
@@ -34,8 +35,5 @@ let solve input =
 
 let run path =
   let input = read_input path in
-  let res =
-    List.fold input ~init:0 ~f:(fun sum barcode ->
-        sum + (solve barcode |> Option.value ~default:0))
-  in
+  let res = solve input |> Option.value_exn in
   print_s [%message (res : int)]
