@@ -15,8 +15,7 @@ module Action = struct
   let create str =
     let str =
       String.strip
-        ~drop:(fun char ->
-          if Char.(char = '[' || char = ']') then true else false)
+        ~drop:(fun char -> if Char.(char = '[' || char = ']') then true else false)
         str
     in
     match String.to_list str with
@@ -25,9 +24,9 @@ module Action = struct
     | [ 'o'; 'c'; 't' ] -> Oct |> Ok
     | [ 'b'; 'k'; 's'; 'p' ] -> Bksp |> Ok
     | [ n ] when Char.is_digit n -> Append (Char.get_digit_exn n) |> Ok
-    | [ n; '-'; '>'; m ] ->
-        Replace (Char.get_digit_exn n, Char.get_digit_exn m) |> Ok
+    | [ n; '-'; '>'; m ] -> Replace (Char.get_digit_exn n, Char.get_digit_exn m) |> Ok
     | _ -> error_s [%message "invalid action"]
+  ;;
 
   let apply t ~init =
     let applied =
@@ -36,40 +35,41 @@ module Action = struct
       | Multiply n -> init * n
       | Divide n -> init / n
       | Replace (n, m) ->
-          Int.to_string init
-          |> String.substr_replace_all ~pattern:(Int.to_string n)
-               ~with_:(Int.to_string m)
-          |> Int.of_string
+        Int.to_string init
+        |> String.substr_replace_all ~pattern:(Int.to_string n) ~with_:(Int.to_string m)
+        |> Int.of_string
       | Oct -> sprintf "%o" init |> Int.of_string
       | Bksp -> init / 10
     in
     if Int.to_string applied |> String.length > 4 then None else Some applied
+  ;;
 end
 
 let solve commands =
   let sums = ref Int.Set.empty in
   let rec loop curr =
     List.iter commands ~f:(fun action ->
-        let curr = Action.apply action ~init:curr in
-        match curr with
-        | Some curr ->
-            if Set.mem !sums curr then ()
-            else (
-              sums := Set.add !sums curr;
-              loop curr)
-        | None -> ())
+      let curr = Action.apply action ~init:curr in
+      match curr with
+      | Some curr ->
+        if Set.mem !sums curr
+        then ()
+        else (
+          sums := Set.add !sums curr;
+          loop curr)
+      | None -> ())
   in
   loop 0;
   !sums
+;;
 
 let run path =
   let input = read_input path in
   let commands =
-    match
-      List.map input ~f:(fun button -> Action.create button) |> Or_error.all
-    with
+    match List.map input ~f:(fun button -> Action.create button) |> Or_error.all with
     | Ok commands -> commands
     | Error err -> raise_s (Error.sexp_of_t err)
   in
   let res = solve commands |> Set.sum (module Int) ~f:Fn.id in
   print_s [%message (res : int)]
+;;
