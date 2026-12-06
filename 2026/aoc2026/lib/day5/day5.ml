@@ -53,7 +53,7 @@ let solve commands =
         let curr = Action.apply action ~init:curr in
         match curr with
         | Some curr ->
-            if Set.exists !sums ~f:(fun x -> curr = x) then ()
+            if Set.mem !sums curr then ()
             else (
               sums := Set.add !sums curr;
               loop curr)
