@@ -30,28 +30,37 @@ module Action = struct
     | _ -> error_s [%message "invalid action"]
 
   let apply t ~init =
-    match t with
-    | Append n -> if init = 0 then n else (init * 10) + n
-    | Multiply n -> init * n
-    | Divide n -> init / n
-    | Replace (n, m) ->
-        Int.to_string init
-        |> String.substr_replace_all ~pattern:(Int.to_string n)
-             ~with_:(Int.to_string m)
-        |> Int.of_string
-    | Oct -> sprintf "%o" init |> Int.of_string
-    | Bksp -> init / 10
+    let applied =
+      match t with
+      | Append n -> if init = 0 then n else (init * 10) + n
+      | Multiply n -> init * n
+      | Divide n -> init / n
+      | Replace (n, m) ->
+          Int.to_string init
+          |> String.substr_replace_all ~pattern:(Int.to_string n)
+               ~with_:(Int.to_string m)
+          |> Int.of_string
+      | Oct -> sprintf "%o" init |> Int.of_string
+      | Bksp -> init / 10
+    in
+    if Int.to_string applied |> String.length > 4 then None else Some applied
 end
 
 let solve commands =
-  List.fold commands ~init:Int.Set.empty ~f:(fun sums action ->
-      let curr = Action.apply action ~init:0 in
-      let sums = Set.add sums curr in
-      List.fold commands ~init:sums ~f:(fun sums action ->
-          let curr = Action.apply action ~init:curr in
-          let sums = Set.add sums curr in
-          List.fold commands ~init:sums ~f:(fun sums action ->
-              Set.add sums (Action.apply action ~init:curr))))
+  let sums = ref Int.Set.empty in
+  let rec loop curr =
+    List.iter commands ~f:(fun action ->
+        let curr = Action.apply action ~init:curr in
+        match curr with
+        | Some curr ->
+            if Set.exists !sums ~f:(fun x -> curr = x) then ()
+            else (
+              sums := Set.add !sums curr;
+              loop curr)
+        | None -> ())
+  in
+  loop 0;
+  !sums
 
 let run path =
   let input = read_input path in
