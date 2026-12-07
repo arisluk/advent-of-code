@@ -13,6 +13,7 @@ let command =
        | 3 -> Day3.run path |> Ok
        | 4 -> Day4.run path |> Ok
        | 5 -> Day5.run path |> Ok
+       | 6 -> Day6.run path |> Ok
        | _ as day -> error_s [%message "invalid day" (day : int)])
 ;;
 
